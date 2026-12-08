@@ -1,19 +1,15 @@
+
 from datetime import datetime
 
 from sqlalchemy import (
     Boolean,
-    DateTime,
     String,
     UniqueConstraint,
     func,
+    text,
 )
-
-from sqlalchemy.dialects.mysql import INTEGER
-
-from sqlalchemy.orm import (
-    Mapped,
-    mapped_column,
-)
+from sqlalchemy.dialects.mysql import INTEGER, TIMESTAMP
+from sqlalchemy.orm import Mapped, mapped_column
 
 from database import Base
 
@@ -32,7 +28,6 @@ class FoodMenu(Base):
     id: Mapped[int] = mapped_column(
         INTEGER(unsigned=True),
         primary_key=True,
-        index=True,
         autoincrement=True,
     )
 
@@ -60,17 +55,20 @@ class FoodMenu(Base):
         Boolean,
         nullable=False,
         default=True,
+        server_default=text("1"),
     )
 
     created_at: Mapped[datetime] = mapped_column(
-        DateTime,
+        TIMESTAMP,
         nullable=False,
         server_default=func.current_timestamp(),
     )
 
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime,
+        TIMESTAMP,
         nullable=False,
-        server_default=func.current_timestamp(),
+        server_default=text(
+            "CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"
+        ),
         server_onupdate=func.current_timestamp(),
     )
